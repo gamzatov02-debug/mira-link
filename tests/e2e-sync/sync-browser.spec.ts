@@ -23,12 +23,12 @@ async function enterGuest(page: Page) {
 }
 
 async function prepareOrder(page: Page) {
-  await page.getByRole('navigation', { name: 'Основная навигация гостя' })
-    .getByRole('button', { name: 'Меню', exact: true }).click();
-  await page.getByRole('button', { name: 'Выбрать блюдо', exact: true }).first().click();
-  await page.getByRole('button', { name: 'В корзину', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Основные функции' })
+    .getByRole('button', { name: 'Меню — быстрое действие', exact: true }).click();
+  await page.getByRole('button', { name: 'Открыть: Буррата с томатами', exact: true }).click();
+  await page.getByRole('button', { name: /^В корзину/ }).click();
   await synced(page);
-  await page.getByRole('button', { name: /^Заказ/ }).click();
+  await page.getByRole('button', { name: 'Оформить →', exact: true }).click();
 }
 
 async function openWaiter(page: Page) {
@@ -59,7 +59,7 @@ test('three independent browsers synchronize guest order, waiter status and admi
     await waiter.page.getByRole('button', { name: /^Заказ №.+стол 12/ }).first().click();
     const detail = waiter.page.getByRole('complementary', { name: 'Детали заказа' });
     await detail.getByRole('button', { name: 'Отправить в iiko', exact: true }).click();
-    await expect(guest.page.getByText('Принят кухней', { exact: true })).toBeVisible();
+    await expect(guest.page.getByText('Принят кухней', { exact: true }).first()).toBeVisible();
     await detail.getByRole('button', { name: 'Готово к подаче', exact: true }).click();
     await expect.poll(async () => (await snapshot(guest.context.request)).state.orders[0]?.executionStatus).toBe('ready');
     for (const page of [guest.page, waiter.page, admin.page]) {
@@ -80,25 +80,45 @@ test('lost submission response and page reload replay the same command without a
     await prepareOrder(guest.page);
     const commandIds: string[] = [];
     let committed = false;
+    let finishFirstInterruption!: () => void;
+    const firstInterruption = new Promise<void>(resolve => { finishFirstInterruption = resolve; });
     await guest.page.route(`**${commandPath}`, async route => {
       const body = route.request().postDataJSON();
       if (body.command?.type !== 'submitOrder') return route.continue();
       commandIds.push(body.commandId);
       if (!committed) {
-        const response = await route.fetch();
-        expect(response.status()).toBe(200);
-        committed = true;
+        try {
+          const response = await route.fetch();
+          expect(response.status()).toBe(200);
+          committed = true;
+          await route.abort('failed');
+        } finally {
+          finishFirstInterruption();
+        }
+        return;
       }
       return route.abort('failed');
     });
     await guest.page.getByRole('button', { name: 'Оформить заказ', exact: true }).click();
+    let interruptionTimeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        firstInterruption,
+        new Promise<never>((_, reject) => {
+          interruptionTimeout = setTimeout(() => reject(new Error('The first submission was not committed and interrupted')), 15_000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(interruptionTimeout);
+    }
+    expect(committed).toBe(true);
     await expect.poll(async () => (await snapshot(admin.context.request)).state.orders.length).toBe(1);
     await guest.page.reload();
     await guest.page.unroute(`**${commandPath}`);
     await guest.page.reload();
     await synced(guest.page);
-    await guest.page.getByRole('navigation', { name: 'Основная навигация гостя' })
-      .getByRole('button', { name: /^Заказ/ }).click();
+    await guest.page.getByRole('navigation', { name: 'Основные функции' })
+      .getByRole('button', { name: 'Заказ', exact: true }).click();
     await expect(guest.page.getByText('Заказ отправлен', { exact: true }).first()).toBeVisible();
     const current = await snapshot(admin.context.request);
     expect(current.state.orders).toHaveLength(1);
