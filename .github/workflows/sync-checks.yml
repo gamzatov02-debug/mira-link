@@ -1,0 +1,54 @@
+name: Order synchronization checks
+
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: order-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:demo-auth
+      - run: npm run test:sync
+      - run: npm run test:sync:http
+      - name: Install Chromium for independent device tests
+        run: npx playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .test-runtime/browsers
+      - run: npm run test:sync:e2e
+      - name: Autonomous restaurant cycle
+        run: npm run test:e2e -- tests/e2e/cycle.spec.ts
+      - name: Build shared Node deployment
+        run: npm run build:node
+        env:
+          NEXT_PUBLIC_MIRA_SYNC_MODE: server
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Build Cloudflare deployment
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: synchronization-test-results
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7

@@ -8,12 +8,18 @@
   "scripts": {
     "install:ci": "node scripts/install-ci.mjs",
     "dev": "node scripts/run-framework.mjs dev",
+    "dev:node": "next dev --webpack --port 5173",
     "build": "node scripts/run-framework.mjs build",
+    "build:node": "next build --webpack",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
+    "start:node": "next start --hostname 0.0.0.0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "test:demo-auth": "node scripts/test-demo-auth-redirect.mjs",
     "db:generate": "drizzle-kit generate",
     "test": "node scripts/test-domain.mjs",
+    "test:sync": "node scripts/test-sync.mjs",
+    "test:sync:http": "node scripts/test-sync-e2e.mjs --project=http",
+    "test:sync:e2e": "node scripts/test-sync-e2e.mjs --project=browser",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=.test-runtime/browsers playwright test",
     "typecheck": "tsc --noEmit"
   },

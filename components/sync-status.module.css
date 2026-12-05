@@ -1,0 +1,33 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d5dfdc;
+  background: #eaf3ef;
+  color: #23483a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.banner[data-sync-phase='offline'],
+.banner[data-sync-phase='error'] {
+  color: #633d15;
+  background: #fff3dc;
+}
+
+.message { flex: 0 1 auto; }
+
+.retry {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}

@@ -28,7 +28,7 @@ export function WaiterApp({initialPage='login',legacyWorkspace}:Props){
  const [selectedZone,setSelectedZone]=useState('all');
  const [selectedTableId,setSelectedTableId]=useState<number|null>(null);
 
- useEffect(()=>{setAuthContextId(sessionStorage.getItem(storageKey)??'');setReady(true)},[]);
+ useEffect(()=>{const restore=()=>setAuthContextId(sessionStorage.getItem(storageKey)??'');restore();setReady(true);window.addEventListener('mira-sync-recovered',restore);window.addEventListener('mira-reset',restore);return()=>{window.removeEventListener('mira-sync-recovered',restore);window.removeEventListener('mira-reset',restore)}},[]);
  useEffect(()=>{if(initialPage==='more'&&new URLSearchParams(window.location.search).get('create')==='order')setOrderEditorOpen(true)},[initialPage]);
  useEffect(()=>{if(!ready||!authContextId)return;if(!state.employeeAuthContexts.some(context=>context.id===authContextId)){sessionStorage.removeItem(storageKey);setAuthContextId('')}},[state.revision,authContextId,ready,state.employeeAuthContexts]);
 

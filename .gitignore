@@ -70,3 +70,9 @@ next-env.d.ts
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+# Persistent demo databases are runtime data, never source code.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+/.data/

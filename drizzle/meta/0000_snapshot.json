@@ -1,0 +1,167 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "dc93423e-ddfe-4c5f-8178-bc31300681d1",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "sync_command_receipts": {
+      "name": "sync_command_receipts",
+      "columns": {
+        "room_id": {
+          "name": "room_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "principal_id": {
+          "name": "principal_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "command_id": {
+          "name": "command_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "result_json": {
+          "name": "result_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "epoch": {
+          "name": "epoch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "commit_token": {
+          "name": "commit_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sync_command_receipts_room_id_sync_rooms_room_id_fk": {
+          "name": "sync_command_receipts_room_id_sync_rooms_room_id_fk",
+          "tableFrom": "sync_command_receipts",
+          "tableTo": "sync_rooms",
+          "columnsFrom": [
+            "room_id"
+          ],
+          "columnsTo": [
+            "room_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sync_command_receipts_room_id_principal_id_command_id_pk": {
+          "columns": [
+            "room_id",
+            "principal_id",
+            "command_id"
+          ],
+          "name": "sync_command_receipts_room_id_principal_id_command_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "sync_receipts_revision_positive": {
+          "name": "sync_receipts_revision_positive",
+          "value": "\"sync_command_receipts\".\"revision\" > 0"
+        },
+        "sync_receipts_result_valid_json": {
+          "name": "sync_receipts_result_valid_json",
+          "value": "json_valid(\"sync_command_receipts\".\"result_json\")"
+        }
+      }
+    },
+    "sync_rooms": {
+      "name": "sync_rooms",
+      "columns": {
+        "room_id": {
+          "name": "room_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "epoch": {
+          "name": "epoch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state_json": {
+          "name": "state_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "sync_rooms_revision_nonnegative": {
+          "name": "sync_rooms_revision_nonnegative",
+          "value": "\"sync_rooms\".\"revision\" >= 0"
+        },
+        "sync_rooms_epoch_nonempty": {
+          "name": "sync_rooms_epoch_nonempty",
+          "value": "length(\"sync_rooms\".\"epoch\") > 0"
+        },
+        "sync_rooms_state_valid_json": {
+          "name": "sync_rooms_state_valid_json",
+          "value": "json_valid(\"sync_rooms\".\"state_json\")"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

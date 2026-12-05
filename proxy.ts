@@ -10,6 +10,9 @@ const publicDemoPaths = new Set([
 ]);
 
 export async function proxy(request: NextRequest) {
+  // Sync routes verify sessions themselves in EVERY environment and return
+  // JSON 401s. Redirecting fetch to HTML login would hide an expired session.
+  if (request.nextUrl.pathname.startsWith('/demo/api/sync/')) return NextResponse.next();
   if (process.env.NODE_ENV === "development") return NextResponse.next();
 
   const path = request.nextUrl.pathname;
